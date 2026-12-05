@@ -431,7 +431,7 @@ button.a.rm{background:var(--card);color:var(--bad);box-shadow:3px 3px 0 var(--s
 <div class="sr"><select id="sch" aria-label="Schedule"></select><button id="ns" aria-label="New schedule" title="New schedule">+ New schedule</button></div>
 <nav class="tabs"><button data-t="c">Look up classes</button><button data-t="s">Current schedule <b id="n">0 cr</b></button></nav>
 </header>
-<nav class="zx-tabs" id="zxtabs" role="tablist"><button type="button" class="on" data-tab="plan" role="tab">Planner</button><button type="button" data-tab="brk" role="tab">Shared breaks</button><button type="button" data-tab="gpa" role="tab">GPA</button><button type="button" data-tab="reg" role="tab">Mock registration</button></nav>
+<nav class="zx-tabs" id="zxtabs" role="tablist"><button type="button" class="on" data-tab="plan" role="tab">Planner</button><button type="button" data-tab="gpa" role="tab">GPA</button><button type="button" data-tab="reg" role="tab">Mock registration</button></nav>
 <main>
 <section id="pc">
 <input id="q" type="search" placeholder="Search course, title, building or CRN (use | for several)">
@@ -610,7 +610,7 @@ const pct=(k,pts)=>{const v=String(k.s).trim();if(!pts||!v||v.includes('/'))retu
 const gr=p=>SC.find(g=>(S.round?Math.round(p):p)>=g[2]);
 const cl=q=>q>=3?'var(--ok)':q>=2?'var(--warn)':'var(--bad)';
 let R={cg:null,tc:0},armed=null;
-const KEY='gpa-calc-v1';
+const gkey=()=>{try{const s=parent.__sid?parent.__sid():'';return s?'gpa-calc-v1:'+s:'gpa-calc-v1'}catch(e){return 'gpa-calc-v1'}};let KEY=gkey(),GCD_DB=null,GCD_UID='';const gsetcd=()=>{if(!GCD_DB)return;CD=GCD_DB.doc('data/users/'+GCD_UID+'/state'+(KEY==='gpa-calc-v1'?'':'-'+KEY.slice(12).replace(/[^A-Za-z0-9_-]/g,'_')))};const gmig2=()=>{try{if(KEY==='gpa-calc-v1'||localStorage.getItem(KEY)!==null||localStorage.getItem('gpa-calc-v1:mig'))return;const o=localStorage.getItem('gpa-calc-v1');if(o===null)return;if(parent.__sid(1)!==parent.__sid())return;localStorage.setItem(KEY,o);const a=localStorage.getItem('gpa-calc-v1:at');if(a)localStorage.setItem(KEY+':at',a);localStorage.setItem('gpa-calc-v1:mig','1')}catch(e){}};
 let lastJ='',LAST=0,CD=null,T=0,pb=0,pa=0,dp=0;
 const st=n=>{const e=$('#sv');if(e)e.textContent=['Saved on this device only. Syncing to your Claude account didn’t work.','Saved to your Claude account, so it follows you across devices.','Saved on this device. Sign in to Claude to sync across devices.'][n]};
 const doPush=async()=>{dp=0;if(!CD)return;if(pb){pa=1;return}pb=1;try{await CD.set({json:lastJ,at:LAST});st(1)}catch(e){st(0)}pb=0;if(pa){pa=0;doPush()}};
@@ -771,14 +771,15 @@ async function syl(c,file,paste){
  finally{c.busy=false}
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.classList&amp;&amp;t.classList.contains('sf')&amp;&amp;t.files&amp;&amp;t.files[0]){syl(S.courses[+t.dataset.c],t.files[0]);t.value=''}});
-load();if(!S.courses.length)S.courses.push(C());lastJ=JSON.stringify(S);
+gmig2();load();if(!S.courses.length)S.courses.push(C());lastJ=JSON.stringify(S);
 try{LAST=+localStorage.getItem(KEY+':at')||0;if(!LAST&amp;&amp;localStorage.getItem(KEY)!==null){LAST=Date.now();localStorage.setItem(KEY+':at',String(LAST))}}catch(e){}
 sync();render();
-(async()=>{try{if(!window.claude)return;const db=await claude.use('db'),us=await claude.use('user');if(!db||!us){st(2);return}const id=await us.id();if(!id){st(2);return}CD=db.doc('data/users/'+id+'/state');cloudSync()}catch(e){st(2)}})();
+(async()=>{try{if(!window.claude)return;const db=await claude.use('db'),us=await claude.use('user');if(!db||!us){st(2);return}const id=await us.id();if(!id){st(2);return}GCD_DB=db;GCD_UID=id;gsetcd();cloudSync()}catch(e){st(2)}})();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dp){clearTimeout(T);doPush()}}else cloudSync()});
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#ff3d9a';x.fillRect(0,0,180,180);x.fillStyle='#1a1033';x.font='700 62px Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('GPA',90,92);const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}
 document.addEventListener('toggle',e=>{const t=e.target;if(!t.classList||!t.classList.contains('bd'))return;const i=[...$('#courses').children].indexOf(t.closest('.card'));if(i>=0&amp;&amp;S.courses[i]){S.courses[i].bo=t.open;save()}},true);
 document.addEventListener('focusin',e=>{if(e.target.matches('input[inputmode=decimal]'))setTimeout(()=>e.target.select(),0)});
+window.__gpaSwitch=()=>{const nk=gkey();if(nk===KEY)return;clearTimeout(T);if(dp)doPush();KEY=nk;S.prevG='';S.prevC='';S.round=true;S.courses=[];gmig2();load();if(!S.courses.length)S.courses.push(C());lastJ=JSON.stringify(S);try{LAST=+localStorage.getItem(KEY+':at')||0}catch(e){LAST=0}gsetcd();sync();render();cloudSync()};
 </script>
 </body>
 </html>
@@ -924,20 +925,20 @@ const depOf=c=>(String(c).match(/^[A-Za-z]+/)||["X"])[0];
 const norm=r=>{const str=v=>String(v==null?"":v).trim(),t=v=>{const x=str(v).match(/(\d{1,2}):(\d{2})/);return x?x[1].padStart(2,"0")+":"+x[2]:""},code=str(r.code).toUpperCase().replace(/^([A-Z]+)\s*(\d\w*)/,"$1 $2"),a=t(r.s),b=t(r.e),nt=str(r.note),wm=nt.match(/(?:^| · )Waitlist (\d+) of (\d+)/);
 return{crn:str(r.crn)||code+"-"+(str(r.sec)||"1"),code,title:str(r.title),cr:+r.cr||0,days:str(r.days).toUpperCase().replace(/[^MTWRFSU]/g,""),s:b?a:"",e:a?b:"",ins:str(r.ins),cam:str(r.cam),room:str(r.room),cap:+r.cap||0,enr:+r.enr||0,sec:str(r.sec),type:str(r.type),prereq:RPF(r,code,"prereq"),coreq:RPF(r,code,"coreq"),rn:RQ(code).n||"",note:nt.replace(/(?:^| · )Waitlist \d+ of \d+/,"").replace(/^ · /,""),wc:+r.wc||(wm?+wm[2]:0),wa:+r.wa||(wm?+wm[1]:0),dep:depOf(code),ex:(Array.isArray(r.ex)?r.ex:[]).map(q=>({days:str(q.days).toUpperCase().replace(/[^MTWRFSU]/g,""),s:t(q.s),e:t(q.e),room:str(q.room)})).filter(q=>q.days&&q.s&&q.e)}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const mk=k=>{let p=plans[k];if(Array.isArray(p))p=plans[k]={a:0,s:[{n:"Schedule 1",c:p}]};if(!p||!Array.isArray(p.s)||!p.s.length)p=plans[k]={a:0,s:[{n:"Schedule 1",c:[]}]};p.s.forEach((x,i)=>{if(!Array.isArray(x.c))x.c=[];if(!x.n)x.n="Schedule "+(i+1)});if(!(p.a>=0&&p.a<p.s.length))p.a=0;return p};
-const act=()=>{const p=mk(cur);return p.s[p.a]};
+const mk=k=>{let p=plans[k];if(Array.isArray(p))p=plans[k]={a:0,s:[{n:"Schedule 1",c:p}]};if(!p||!Array.isArray(p.s)||!p.s.length)p=plans[k]={a:0,s:[{n:"Schedule 1",c:[]}]};p.s.forEach((x,i)=>{if(!Array.isArray(x.c))x.c=[];if(!x.n)x.n="Schedule "+(i+1);if(!x.id)x.id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+i});if(!(p.a>=0&&p.a<p.s.length))p.a=0;return p};
+const act=()=>{const p=mk(cur);return p.s[p.a]};window.__sid=f=>{const p=mk(cur);return cur+"|"+p.s[f?0:p.a].id};
 function schUI(){const p=mk(cur),tot=c=>c.reduce((n,x)=>n+((C.find(r=>r.crn===x)||{}).cr||0),0);
 $("#sch").innerHTML=p.s.map((x,i)=>`<option value="${i}">${esc(x.n)} · ${tot(x.c)} cr</option>`).join("");$("#sch").value=p.a;
 if(document.activeElement!==$("#sn"))$("#sn").value=p.s[p.a].n;
 const cs=$("#chs");cs.innerHTML=p.s.map((x,i)=>`<button class="ch${i===p.a?" on":""}" data-sc="${i}"><span class="nm">${esc(x.n)}</span><small>${tot(x.c)} cr</small></button>`).join("")+'<button class="ch add" data-ns="1">+ New schedule</button>';
-const ac=cs.querySelector(".on");if(ac&&cs.clientWidth)cs.scrollLeft=ac.offsetLeft-(cs.clientWidth-ac.offsetWidth)/2}
+const ac=cs.querySelector(".on");if(ac&&cs.clientWidth)cs.scrollLeft=ac.offsetLeft-(cs.clientWidth-ac.offsetWidth)/2;{const k=window.__sid();if(k!==window.__gk){window.__gk=k;try{const w=document.getElementById("gpaf").contentWindow;if(w.__gpaSwitch)w.__gpaSwitch()}catch(e){}}}}
 const swap=f=>{const cs=$("#chs"),sc=SCR(cs),sy=sc===window?window.scrollY:sc.scrollTop;touch();const p=mk(cur);p.s[p.a].c=sel;f(p);sel=act().c;if(window.__sv||$("#nc").checked)draw();else{patchList();draw(1)}const fx=()=>{if(sc===window){if(Math.abs(window.scrollY-sy)>.5)scrollTo(0,sy)}else if(Math.abs(sc.scrollTop-sy)>.5)sc.scrollTop=sy};fx();requestAnimationFrame(fx)};
 $("#sch").onchange=()=>swap(p=>{p.a=+$("#sch").value});
 $("#ns").onclick=()=>{swap(p=>{let n=p.s.length+1;while(p.s.some(x=>x.n==="Schedule "+n))n++;p.s.push({n:"Schedule "+n,c:[]});p.a=p.s.length-1});toast("New schedule created")};
 $("#dup").onclick=()=>{swap(p=>{const x=p.s[p.a];p.s.push({n:x.n+" (copy)",c:[...x.c]});p.a=p.s.length-1});toast("Schedule duplicated")};
 $("#sn").onchange=()=>swap(p=>{p.s[p.a].n=$("#sn").value.trim()||"Schedule "+(p.a+1)});
 $("#rest").onclick=()=>{function fill(L,go){var n=0,t=0,s=null;(function w(x){try{var d=x.document,q=d.querySelectorAll('input[name="CRN_IN"],input[id^="crn_id"]'),b=[],i;for(i=0;i<q.length;i++){if(q[i].type==='text'&&!q[i].disabled&&!q[i].readOnly)b.push(q[i])}if(b.length){for(i=0;i<b.length&&i<L.length;i++){b[i].value=L[i];b[i].dispatchEvent(new Event('input',{bubbles:true}));b[i].dispatchEvent(new Event('change',{bubbles:true}))}t+=b.length;n+=Math.min(b.length,L.length);s=s||d.querySelector('input[type="submit"][value="Submit Changes"]')}for(i=0;i<x.frames.length;i++)w(x.frames[i])}catch(e){}})(window);var ok=go&&s&&t&&n===L.length;var m=t?'CRN Typer filled '+n+' of '+L.length+' CRNs.'+(ok?' Submitting...':' Check them, then click Submit Changes.'):'CRN Typer found no CRN boxes. Open Add/Drop Classes first.';var e=document.createElement('div');e.textContent=m;e.style.cssText='position:fixed;z-index:2147483647;top:14px;left:50%;transform:translateX(-50%);max-width:90%;padding:10px 16px;border-radius:10px;font:600 14px system-ui,sans-serif;color:#fff;background:'+(t?'#0c7a4d':'#b3261e')+';box-shadow:0 4px 16px rgba(0,0,0,.35)';document.body.appendChild(e);if(s)s.focus();if(ok)setTimeout(function(){s.click()},500);setTimeout(function(){e.remove()},4000)}
-const all=[...new Set(S().map(c=>String(c.crn)))].filter(x=>/^\d{5}$/.test(x));if(!all.length)return toast("Add at least one class first");const L=all.slice(0,10),code="javascript:"+encodeURIComponent("("+fill.toString()+")("+JSON.stringify(L)+",true)"),ok=()=>toast("CRN Typer code copied ("+L.length+" CRN"+(L.length===1?"":"s")+(all.length>10?", first 10 only":"")+"). Paste it into a bookmark or the address bar on the Banner Add/Drop page."),old=()=>{const x=document.createElement("textarea");x.value=code;x.style.cssText="position:fixed;opacity:0";document.body.appendChild(x);x.select();let r=false;try{r=document.execCommand("copy")}catch(e){}x.remove();r?ok():toast("Could not copy automatically")};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,old);else old()};let ar=0;const dx=$("#del");
+const all=[...new Set(S().map(c=>String(c.crn)))].filter(x=>/^\d{5}$/.test(x));if(!all.length)return toast("Add at least one class first");const L=all.slice(0,10),code="javascript:"+encodeURIComponent("("+fill.toString()+")("+JSON.stringify(L)+",true)"),ok=()=>toast("Copied"),old=()=>{const x=document.createElement("textarea");x.value=code;x.style.cssText="position:fixed;opacity:0";document.body.appendChild(x);x.select();let r=false;try{r=document.execCommand("copy")}catch(e){}x.remove();r?ok():toast("Could not copy automatically")};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,old);else old()};let ar=0;const dx=$("#del");
 dx.onclick=()=>{if(!ar){ar=1;dx.textContent="Tap again to delete";setTimeout(()=>{ar=0;dx.textContent="Delete schedule"},4000);return}
 ar=0;dx.textContent="Delete schedule";swap(p=>{if(p.s.length>1){p.s.splice(p.a,1);p.a=Math.min(p.a,p.s.length-1)}else p.s[0]={n:"Schedule 1",c:[]}});toast("Schedule deleted")};
 const tb=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
@@ -1172,7 +1173,7 @@ if(x&&x.plans){const rt=+x.t||0,first=last===null;if(rt>lt||(first&&rt===lt&&lt=
 (function(){
 var $=function(s){return document.querySelector(s)},pg=$('#rgp'),reg=$('#reg'),KEY='lau-mock-reg',ST={};
 try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ST={}}
-function st(){return ST[cur]||(ST[cur]={reg:[],tries:{}})}
+function st(){var p=mk(cur),k0=cur+'|'+p.s[0].id,k=cur+'|'+p.s[p.a].id;if(ST[cur]&&!ST[k0]){ST[k0]=ST[cur];delete ST[cur]}return ST[k]||(ST[k]={reg:[],tries:{}})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
 function sec(c){return C.find(function(r){return r.crn===c})}
 function tname(){return(ALL[cur]&&ALL[cur].name)||cur}
@@ -1186,10 +1187,10 @@ h+='<div class="rg-ttl"><h1>Add/Drop Classes:</h1><small>202500000 Test Student<
 h+='<p>Use this interface to add or drop classes for the selected term. To add a class enter the Course Reference Number (CRN) in the Add Class table. When add/drops are complete click Submit Changes.</p>';
 if(N)h+='<div class="rg-note">'+esc(N)+'</div>';
 var er='';if(E.length){er+='<div class="rg-w"><table class="rg-dd" summary="This layout table is used to present Registration Errors."><caption>Registration Add Errors</caption><tr>'+HD+'</tr>';E.forEach(function(x){er+=cells(x[0],/^Closed/.test(x[0])?'<select name="action_id" data-crn="'+esc(x[1])+'"><option value="">None</option><option value="FA">Forced Addition</option></select>':'None',x[1],x[2])});er+='</table></div>'}
-h+='<form id="regform" method="post" action="#"><input type="hidden" name="term_in" value="'+esc(cur)+'"><input type="hidden" name="RSTS_IN" value="RW">'+er;
+h+='<form id="regform" method="post" action="#"><input type="hidden" name="term_in" value="'+esc(cur)+'"><input type="hidden" name="RSTS_IN" value="RW">';
 if(R.length){h+='<h2>Current Schedule</h2><div class="rg-w"><table class="rg-dd" summary="Current Schedule"><tr>'+HD+'</tr>';R.forEach(function(r){h+=cells((r[3]?'Forced Addition':'Web Registration')+' on '+r[1],'<select name="action_id" data-crn="'+esc(r[2])+'"><option value="">None</option><option value="DW">Web Drop</option></select>',r[2],r[0])});
 h+='</table></div><div class="rg-tot"><div><span>Total Credit Hours:</span><span>'+tot.toFixed(3)+'</span></div><div><span>Billing Hours:</span><span>'+tot.toFixed(3)+'</span></div><div><span>Minimum Hours:</span><span>0.000</span></div><div><span>Maximum Hours:</span><span>18.000</span></div><div><span>Date:</span><span>'+n[0]+' '+n[1]+'</span></div></div>'}
-h+='<h2>Add Classes Worksheet</h2><div class="rg-hb">CRNs</div><div class="rg-bx">';
+h+=er;h+='<h2>Add Classes Worksheet</h2><div class="rg-hb">CRNs</div><div class="rg-bx">';
 for(i=1;i<=10;i++)h+='<input type="text" name="CRN_IN" id="crn_id'+i+'" size="5" maxlength="5" value="'+esc(B[i-1]||'')+'">';
 h+='</div><div class="rg-bt"><input type="submit" name="REG_BTN" value="Submit Changes"><input type="submit" name="REG_BTN" value="Class Search"><input type="reset" value="Reset"></div></form>';
 h+='<div class="rg-rel">RELEASE: 8.7.1 (practice copy)</div></div>';return h}
