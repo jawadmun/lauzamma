@@ -431,7 +431,7 @@ button.a.rm{background:var(--card);color:var(--bad);box-shadow:3px 3px 0 var(--s
 <div class="sr"><select id="sch" aria-label="Schedule"></select><button id="ns" aria-label="New schedule" title="New schedule">+ New schedule</button></div>
 <nav class="tabs"><button data-t="c">Look up classes</button><button data-t="s">Current schedule <b id="n">0 cr</b></button></nav>
 </header>
-<nav class="zx-tabs" id="zxtabs" role="tablist"><button type="button" class="on" data-tab="plan" role="tab">Planner</button><button type="button" data-tab="brk" role="tab">Shared breaks</button><button type="button" data-tab="gpa" role="tab">GPA</button></nav>
+<nav class="zx-tabs" id="zxtabs" role="tablist"><button type="button" class="on" data-tab="plan" role="tab">Planner</button><button type="button" data-tab="brk" role="tab">Shared breaks</button><button type="button" data-tab="gpa" role="tab">GPA</button><button type="button" data-tab="reg" role="tab">Mock registration</button></nav>
 <main>
 <section id="pc">
 <input id="q" type="search" placeholder="Search course, title, building or CRN (use | for several)">
@@ -1126,5 +1126,93 @@ if(x&&x.plans){const rt=+x.t||0,first=last===null;if(rt>lt||(first&&rt===lt&&lt=
 }catch(e){}})();
 </script>
 <script>(function(){var f=document.getElementById("gpaf"),R=document.documentElement;function sy(){try{var d=f.contentDocument&&f.contentDocument.documentElement;if(!d)return;var t=R.getAttribute("data-theme");if(t)d.setAttribute("data-theme",t);else d.removeAttribute("data-theme")}catch(e){}}f.addEventListener("load",sy);new MutationObserver(sy).observe(R,{attributes:true,attributeFilter:["data-theme"]})})();</script>
+<section id="reg" hidden>
+<div class="bn" id="rgp"></div>
+</section>
+<style>
+#reg{max-width:1100px;width:100%;margin:0 auto;padding:12px 12px 28px}
+#reg[hidden]{display:none!important}
+#reg:not([hidden]){display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+</style>
+<style id="rgcss">
+.bn{background:#fff;color:#000;border-radius:10px;overflow:hidden;font:13px/1.35 Verdana,Geneva,sans-serif;color-scheme:light}
+.bn *{box-sizing:border-box}
+.rg-hd{background:#1f4e3d;color:#fff;padding:16px 14px 10px;font:700 22px Georgia,serif}
+.rg-sub{color:#999;font-size:11px;padding:4px 14px}
+.rg-tabs{padding:0 14px;border-bottom:2px solid #1f4e3d;display:flex;gap:4px}
+.rg-tabs span{padding:4px 8px;background:#ddd;font-weight:700;font-size:12px;border-radius:6px 6px 0 0}
+.rg-tabs .on{background:#fff;color:#1f4e3d;border:1px solid #1f4e3d;border-bottom:0}
+.rg-nav{text-align:right;padding:12px 14px;font-size:13px;color:#1a0dab}
+.rg-nav a{margin-left:12px}
+.rg-ttl{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 14px;border-bottom:3px solid #e0b030}
+.bn h1{font:400 18px Verdana,sans-serif;margin:0;color:#000}
+.rg-ttl small{text-align:right;font-size:11px}
+.rg-in{padding:0 14px 20px}
+.rg-in p{margin:10px 0}
+.bn h2{font:400 18px Verdana,sans-serif;margin:22px 0 8px;color:#000}
+.rg-w{overflow-x:auto}
+.rg-dd{border-collapse:collapse;font-size:11px;width:100%}
+.rg-dd th{background:#e2e2ee;text-align:left;padding:3px 4px;white-space:nowrap}
+.rg-dd td{padding:3px 4px;white-space:nowrap}
+.rg-dd caption{text-align:left;font-size:18px;padding:8px 0}
+.rg-tot{margin:12px 0;font-size:12px}
+.rg-tot div{display:flex}
+.rg-tot span:first-child{width:140px}
+.rg-hb{background:#e2e2ee;font-weight:700;font-size:11px;padding:4px}
+.bn input,.bn select{width:auto;min-width:0;background:#fff;color:#000;border:1px solid #ccc;border-radius:6px;padding:4px;font:12px Verdana,sans-serif}
+.rg-bx{display:flex;flex-wrap:wrap;gap:8px;padding:8px 4px}
+.rg-bx input{width:62px}
+.rg-bt{border-bottom:2px solid #1f4e3d;padding:10px 0 6px}
+.rg-bt input{border:0;border-radius:12px;padding:5px 14px;margin-right:10px;background:#1a6fe0;color:#fff;cursor:pointer}
+.rg-bt input[type=reset]{background:#e3e3e3;color:#333}
+.rg-note{background:#fff7d6;border:1px solid #e0b030;padding:6px 8px;margin:10px 0}
+.rg-rel{font-size:11px;font-weight:700;margin-top:24px}
+</style>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},pg=$('#rgp'),reg=$('#reg'),KEY='lau-mock-reg',ST={};
+try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ST={}}
+function st(){return ST[cur]||(ST[cur]={reg:[],tries:{}})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function sec(c){return C.find(function(r){return r.crn===c})}
+function tname(){return(ALL[cur]&&ALL[cur].name)||cur}
+function now(){var d=new Date();return[d.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}),d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}).toLowerCase()]}
+var HD='<th>Status</th><th>Action</th><th>CRN</th><th>Subj</th><th>Crse</th><th>Sec</th><th>Level</th><th>Cred</th><th>Grade Mode</th><th>Title</th>';
+function cells(s,a,c,x){var p=x?x.code.split(' '):['',''];return'<tr><td>'+[esc(s),a,esc(c),esc(p[0]),esc(p.slice(1).join(' ')),esc(x?x.sec:''),'Undergraduate',x?(+x.cr||0).toFixed(3):'','Standard Letter',x?esc(x.title):''].join('</td><td>')+'</td></tr>'}
+function body(E,B,N){var n=now(),R=st().reg.map(function(r){return[sec(r[0]),r[1],r[0],r[2]]}).filter(function(r){return r[0]}),tot=R.reduce(function(a,r){return a+(+r[0].cr||0)},0),h='',i;
+h+='<div class="rg-hd">Lebanese American University</div><div class="rg-sub">Lebanese American University WWW Information System</div><div class="rg-tabs"><span>Personal Information</span><span class="on">Student and Financial Aid</span></div>';
+h+='<div class="rg-nav"><a>RETURN TO MENU</a><a>SITE MAP</a><a>HELP</a><a>EXIT</a></div>';
+h+='<div class="rg-ttl"><h1>Add/Drop Classes:</h1><small>202500000 Test Student<br>'+esc(tname())+'<br>'+n[0]+' '+n[1]+'</small></div><div class="rg-in">';
+h+='<p>Use this interface to add or drop classes for the selected term. To add a class enter the Course Reference Number (CRN) in the Add Class table. When add/drops are complete click Submit Changes.</p>';
+if(N)h+='<div class="rg-note">'+esc(N)+'</div>';
+var er='';if(E.length){er+='<div class="rg-w"><table class="rg-dd" summary="This layout table is used to present Registration Errors."><caption>Registration Add Errors</caption><tr>'+HD+'</tr>';E.forEach(function(x){er+=cells(x[0],/^Closed/.test(x[0])?'<select name="action_id" data-crn="'+esc(x[1])+'"><option value="">None</option><option value="FA">Forced Addition</option></select>':'None',x[1],x[2])});er+='</table></div>'}
+h+='<form id="regform" method="post" action="#"><input type="hidden" name="term_in" value="'+esc(cur)+'"><input type="hidden" name="RSTS_IN" value="RW">'+er;
+if(R.length){h+='<h2>Current Schedule</h2><div class="rg-w"><table class="rg-dd" summary="Current Schedule"><tr>'+HD+'</tr>';R.forEach(function(r){h+=cells((r[3]?'Forced Addition':'Web Registration')+' on '+r[1],'<select name="action_id" data-crn="'+esc(r[2])+'"><option value="">None</option><option value="DW">Web Drop</option></select>',r[2],r[0])});
+h+='</table></div><div class="rg-tot"><div><span>Total Credit Hours:</span><span>'+tot.toFixed(3)+'</span></div><div><span>Billing Hours:</span><span>'+tot.toFixed(3)+'</span></div><div><span>Minimum Hours:</span><span>0.000</span></div><div><span>Maximum Hours:</span><span>18.000</span></div><div><span>Date:</span><span>'+n[0]+' '+n[1]+'</span></div></div>'}
+h+='<h2>Add Classes Worksheet</h2><div class="rg-hb">CRNs</div><div class="rg-bx">';
+for(i=1;i<=10;i++)h+='<input type="text" name="CRN_IN" id="crn_id'+i+'" size="5" maxlength="5" value="'+esc(B[i-1]||'')+'">';
+h+='</div><div class="rg-bt"><input type="submit" name="REG_BTN" value="Submit Changes"><input type="submit" name="REG_BTN" value="Class Search"><input type="reset" value="Reset"></div></form>';
+h+='<div class="rg-rel">RELEASE: 8.7.1 (practice copy)</div></div>';return h}
+function full(b){return'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+$('#rgcss').textContent+'</style></head><body style="margin:0"><div class="bn">'+b+'</div><script>document.addEventListener("submit",function(e){e.preventDefault();parent.__rgSrv(e.target,e.submitter,window)})<\/script></body></html>'}
+function show(b,w,el){if(el)el.srcdoc=full(b);else if(w===window)pg.innerHTML=b;else w.frameElement.srcdoc=full(b)}
+window.__rgSrv=function(f,sb,w){
+var s=st(),t=f.getAttribute('target'),el=t&&document.querySelector('iframe[name="'+t+'"]'),B=[],E=[],K=[],N='',D=now()[0],q=f.querySelectorAll('input[name=CRN_IN]'),lim=3,i,v;
+for(i=0;i<q.length;i++){v=q[i].value.replace(/\D/g,'');if(v)B.push(v)}
+var F=[];if(!(sb&&sb.value==='Class Search')){f.querySelectorAll('select[data-crn]').forEach(function(z){var c=z.dataset.crn;if(z.value==='DW')s.reg=s.reg.filter(function(r){return r[0]!==c});else if(z.value==='FA'&&sec(c)&&!s.reg.some(function(r){return r[0]===c})){s.reg.push([c,D,1]);F.push(c)}});B=B.filter(function(c){return F.indexOf(c)<0})}
+if(sb&&sb.value==='Class Search'){N='Class Search is not part of this practice page.';K=B}
+else B.forEach(function(c){var x=sec(c),R=s.reg.map(function(r){return sec(r[0])}).filter(Boolean),tot=R.reduce(function(a,y){return a+(+y.cr||0)},0),why='',k;
+if(!x)why='Invalid CRN for this term';
+else if(s.reg.some(function(r){return r[0]===c}))why='Duplicate CRN in your schedule';
+else{if(x.cap&&x.enr>=x.cap){s.tries[c]=(s.tries[c]||0)+1;if(!(lim&&s.tries[c]>lim))why='Closed - '+(wo(x)?x.wc-x.wa:0)+' waitlist seats'}
+if(!why&&(k=R.find(function(y){try{return ov(y,x)}catch(e){return false}})))why='Time conflict with '+k.code;
+if(!why&&tot+(+x.cr||0)>18)why='Maximum hours exceeded'}
+if(why){E.push([why,c,x]);K.push(c)}else s.reg.push([c,D])});
+save();setTimeout(function(){show(body(E,K,N),w,el)},500)};
+pg.addEventListener('submit',function(e){e.preventDefault();window.__rgSrv(e.target,e.submitter,window)});
+function render(){pg.innerHTML=body([],[],'')}
+document.querySelectorAll('#zxtabs button').forEach(function(b){b.addEventListener('click',function(){var on=b.dataset.tab==='reg';reg.hidden=!on;if(on)render()})});
+['#trm','#sch'].forEach(function(s){$(s).addEventListener('change',function(){setTimeout(function(){if(!reg.hidden)render()},60)})});
+})();
+</script>
 </body>
 </html>
