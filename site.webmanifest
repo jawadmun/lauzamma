@@ -1,0 +1,13 @@
+{
+  "name": "LAU Zamma",
+  "short_name": "Zamma",
+  "description": "Course and schedule planner for LAU students",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffd93d",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
