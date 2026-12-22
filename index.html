@@ -351,6 +351,8 @@ main[hidden],#brk[hidden]{display:none!important}
 .zx-fb{position:absolute;left:2px;right:2px;border-radius:8px;padding:2px 3px;font-size:10px;line-height:1.2;overflow:hidden;overflow-wrap:anywhere;border:1px solid var(--line)}.zx-fb b{display:block;font-size:10.5px}.zx-fb span{opacity:.85}
 .zx-bx{display:flex;gap:8px;margin-top:8px}.zx-bx button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 
+#gpa[hidden]{display:none!important}#gpa:not([hidden]){display:block;flex:1;min-height:0;width:100%}#gpa iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+
 </style>
 <style id="pop">
 /* ===== Playful pop theme (from GPA & Grade Calculator) — visual layer only ===== */
@@ -433,10 +435,35 @@ button.a.rm{background:var(--card);color:var(--bad);box-shadow:3px 3px 0 var(--s
 .zx-wd{border-left-color:var(--grid)}
 #toast{background:var(--acc);color:var(--on);border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--shc);-webkit-backdrop-filter:none;backdrop-filter:none;font-weight:600}
 @media(prefers-reduced-motion:no-preference){.c:nth-child(-n+6){animation:up .45s both}}
-#gpa[hidden]{display:none!important}#gpa:not([hidden]){display:block;flex:1;min-height:0;width:100%}#gpa iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 </style>
 <script>(function(){var R=document.documentElement,f=function(){window.ZF=Math.min(1,innerWidth/900);R.style.setProperty("--z",window.ZF)},t;f();addEventListener("resize",function(){clearTimeout(t);t=setTimeout(function(){f();if(window.__relayout)try{window.__relayout()}catch(e){}},150)})})();</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0b4493bdf1f94c379696231d6dfd1ee8"}'></script><!-- End Cloudflare Web Analytics -->
+<style id="gpafun" media="not all">
+main{counter-reset:none;max-width:720px;margin:0 auto}
+#courses{display:block!important}
+h1{display:block!important;font-size:24px!important;font-weight:700!important;letter-spacing:-.01em;color:#fff!important;background:linear-gradient(105deg,#6d28d9,#db2777 62%,#f97316)!important;padding:22px 20px!important;border-radius:16px!important;margin:0 0 8px!important}
+h1 span{display:none}
+.sub{display:block!important;background:none!important;border:0!important;padding:0 2px!important;margin:0 0 14px!important;color:var(--muted)!important;font-size:13px!important}
+h2{display:block;background:none!important;border:0!important;padding:0!important;font-size:17px!important;font-weight:600!important;margin:20px 0 8px!important}
+.card{border:0!important;border-radius:12px!important;background:var(--card)!important;padding:14px 16px!important}
+#courses>.card{border-left:5px solid #7c3aed!important;margin-top:8px!important}
+#courses>.card:nth-child(6n+2){border-left-color:#db2777!important}
+#courses>.card:nth-child(6n+3){border-left-color:#ea580c!important}
+#courses>.card:nth-child(6n+4){border-left-color:#0284c7!important}
+#courses>.card:nth-child(6n+5){border-left-color:#059669!important}
+#courses>.card:nth-child(6n){border-left-color:#6366f1!important}
+input,select{border-radius:8px!important;border:1px solid color-mix(in srgb,var(--text) 14%,transparent)!important;background:var(--card)!important}
+input:focus,select:focus{border-color:#7c3aed!important;outline:2px solid color-mix(in srgb,#7c3aed 30%,transparent)}
+.btn{border-radius:10px!important;border:1px solid color-mix(in srgb,var(--text) 14%,transparent)!important;background:var(--card)!important;color:var(--text)!important;font-weight:600!important}
+.btn[data-a=addC]{border:0!important;background:#6d28d9!important;color:#fff!important}
+.bar{background:var(--card)!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)!important}
+.bar>div{max-width:720px;margin:0 auto}
+.bar>div>div{background:none!important;border:0!important;box-shadow:none!important}
+.bar b{display:block;font-size:26px!important;font-weight:700}
+.bar span{color:var(--muted)!important;font-size:12px}
+.bar b#cg{color:var(--acc)!important}
+</style>
+
 </head>
 <body data-tab="c">
 <!-- Cloudflare Web Analytics --><!-- End Cloudflare Web Analytics -->
@@ -1149,7 +1176,7 @@ PD.onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;const x=s.exists?s.data(
 if(x&&x.plans){const rt=+x.t||0,first=last===null;if(rt>lt||(first&&rt===lt&&lt===0)){plans=JSON.parse(JSON.stringify(x.plans));if(x.cur){cur=x.cur;auto=false}lt=rt;fixCur();last=JSON.stringify({plans,cur});go(cur)}else if(first){last=JSON.stringify({plans:x.plans,cur:x.cur||cur});draw()}}else{if(last===null)last="";draw()}},()=>{})}
 }catch(e){}})();
 </script>
-<script>(function(){var f=document.getElementById("gpaf"),R=document.documentElement;function sy(){try{var d=f.contentDocument&&f.contentDocument.documentElement;if(!d)return;var t=R.getAttribute("data-theme");if(t)d.setAttribute("data-theme",t);else d.removeAttribute("data-theme");var x=f.contentDocument,y=x.getElementById("lk");if(!y){y=x.createElement("style");y.id="lk";x.head.appendChild(y)}if(R.dataset.look){var c=getComputedStyle(R),v=function(n){return c.getPropertyValue("--"+n)},M={bg:"bg",card:"card",text:"ink",muted:"mut",line:"line",acc:"acc",inp:"card",pop:"acc",popt:"on",lav:"soft",mint:"soft"},o="";for(var k in M)o+="--"+k+":"+v(M[k])+"!important;";y.textContent=":root{"+o+"--sh:transparent!important}*{box-shadow:none!important;text-shadow:none!important}body,button,input,select,textarea,h1,h2,h3{font-family:'IBM Plex Sans',system-ui,sans-serif!important}body{background:var(--bg)!important}.card,.btn,input,select,textarea,.sub,.syl,.bar>div>div{border:1px solid var(--line)!important}"}else y.textContent=""}catch(e){}}f.addEventListener("load",sy);new MutationObserver(sy).observe(R,{attributes:true,attributeFilter:["data-theme","data-look","data-dk","style"]})})();</script>
+<script>(function(){var f=document.getElementById("gpaf"),R=document.documentElement;function sy(){try{var d=f.contentDocument&&f.contentDocument.documentElement;if(!d)return;var t=R.getAttribute("data-theme");if(t)d.setAttribute("data-theme",t);else d.removeAttribute("data-theme");var x=f.contentDocument,y=x.getElementById("lk");if(!y){y=x.createElement("style");y.id="lk";x.head.appendChild(y)}if(R.dataset.look){var c=getComputedStyle(R),v=function(n){return c.getPropertyValue("--"+n)},M={bg:"bg",card:"card",text:"ink",muted:"mut",line:"line",acc:"acc",inp:"card",pop:"acc",popt:"on",lav:"soft",mint:"soft"},o="";for(var k in M)o+="--"+k+":"+v(M[k])+"!important;";y.textContent=":root{"+o+"--sh:transparent!important}*{box-shadow:none!important;text-shadow:none!important}body,button,input,select,textarea,h1,h2,h3{font-family:'IBM Plex Sans',system-ui,sans-serif!important}body{background:var(--bg)!important}.card,.btn,input,select,textarea,.sub,.syl,.bar>div>div{border:1px solid var(--line)!important;background:var(--card)!important;color:var(--text)!important;transform:none!important}.bar b,.bar b#cg,.bar span{color:var(--text)!important;opacity:1!important}h1{font-size:23px!important;font-weight:700!important;transform:none!important}h2,.sub,.hd{transform:none!important}"+document.getElementById("gpafun").textContent}else y.textContent=""}catch(e){}}f.addEventListener("load",sy);new MutationObserver(sy).observe(R,{attributes:true,attributeFilter:["data-theme","data-look","data-dk","style"]})})();</script>
 <section id="reg" hidden>
 <div class="bn" id="rgp"></div>
 </section>
